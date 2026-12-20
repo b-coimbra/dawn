@@ -80,7 +80,8 @@ class CryptoDiff extends Component {
   }
 
   attributeChangedCallback(attrName) {
-    if (attrName === 'exchange-diff') this.refresh();
+    // before render, refs are still selector strings; connectedCallback refreshes after it
+    if (attrName === 'exchange-diff' && this.rendered) this.refresh();
   }
 
   static get observedAttributes() {
@@ -88,6 +89,9 @@ class CryptoDiff extends Component {
   }
 
   connectedCallback() {
-    this.render().then(() => this.refresh());
+    this.render().then(() => {
+      this.rendered = true;
+      this.refresh();
+    });
   }
 }

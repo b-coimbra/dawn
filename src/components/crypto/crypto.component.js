@@ -26,6 +26,7 @@ class Crypto extends Component {
   };
 
   exchangeClient = null;
+  requestId = 0;
   refreshInterval = this.defaults.refreshInterval;
   currency = this.defaults.currency;
 
@@ -40,6 +41,9 @@ class Crypto extends Component {
     this.coin = CONFIG.crypto.coin.toUpperCase();
     this.currency = CONFIG.crypto.currency.toUpperCase();
     this.refs.currencySymbol = this.currencies.getSymbol(this.currency);
+    // don't show the previous pair's price and diff under the new label
+    this.refs.exchangeValue = '—';
+    this.exchangeDiff = 0;
   }
 
   imports() {
@@ -82,12 +86,18 @@ class Crypto extends Component {
    * @param {number} value
    */
   set exchangeValue(value) {
-    this.refs.exchangeValue = Number(value).toLocaleString();
-    localStorage.exchangeValue = value;
+    this.refs.exchangeValue = formatCryptoPrice(value);
+    localStorage[this.storageKey] = value;
+    this.title = '';
   }
 
   get exchangeValue() {
-    return localStorage.exchangeValue || 0;
+    return localStorage[this.storageKey] || 0;
+  }
+
+  /** Cached per pair, so switching coins doesn't diff BTC against DOGE. */
+  get storageKey() {
+    return `exchangeValue:${this.coin}-${this.currency}`;
   }
 
   /**
@@ -113,17 +123,20 @@ class Crypto extends Component {
     this.exchangeDiff = diffPercent;
   }
 
-  async getCurrentPrice() {
-    const exchangeRate =
-      await this.exchangeClient.getExchangeRate(this.coin, this.currency);
-
-    const price = parseFloat(exchangeRate[this.currency]).toFixed(2);
-
-    return price;
-  }
-
   async setExchangeRate() {
-    const price = await this.getCurrentPrice();
+    // a response that arrives after a coin switch or a newer request is stale
+    const requestId = ++this.requestId;
+    let price;
+    try {
+      price = await this.exchangeClient.getExchangeRate(this.coin, this.currency);
+    } catch (err) {
+      if (requestId !== this.requestId) return;
+      // keep the last shown price (or the placeholder) and say why on hover
+      console.error(`crypto ${this.coin}-${this.currency}:`, err);
+      this.title = `Rate unavailable: ${err.message}`;
+      return;
+    }
+    if (requestId !== this.requestId) return;
 
     const exchange = {
       previous: this.exchangeValue,
@@ -252,7 +265,7 @@ class Crypto extends Component {
             <span class="crypto-coin">${this.coin}</span>
             <span class="crypto-price">
                 <span class="currency-symbol">${this.defaults.currencySymbol}</span>
-                <span class="exchange-value">0</span>
+                <span class="exchange-value">—</span>
             </span>
             <crypto-diff></crypto-diff>
         </div>`;

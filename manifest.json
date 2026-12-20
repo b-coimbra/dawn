@@ -7,7 +7,7 @@
       "newtab": "index.html"
     },
     "content_security_policy": {
-      "extension_pages": "script-src 'self'; object-src 'self'; connect-src https://fonts.googleapis.com https://cdn.jsdelivr.net https://fonts.gstatic.com https://api.openweathermap.org https://min-api.cryptocompare.com"
+      "extension_pages": "script-src 'self'; object-src 'self'; connect-src https://fonts.googleapis.com https://cdn.jsdelivr.net https://fonts.gstatic.com https://api.openweathermap.org https://api.coinbase.com"
     },
     "permissions": [],
     "host_permissions": [
@@ -15,7 +15,7 @@
       "https://cdn.jsdelivr.net/*",
       "https://fonts.gstatic.com/*",
       "https://api.openweathermap.org/*",
-      "https://min-api.cryptocompare.com/*"
+      "https://api.coinbase.com/*"
     ],
     "manifest_version": 3
 }

@@ -72,6 +72,7 @@ async function init() {
     'src/components/todo/task.component.js',
     'src/components/todo/todo.component.js',
     'src/components/crypto/crypto.api.js',
+    'src/components/crypto/crypto.format.js',
     'src/components/crypto/crypto-diff.component.js',
     'src/components/crypto/crypto-popup.component.js',
     'src/components/crypto/crypto.component.js',
